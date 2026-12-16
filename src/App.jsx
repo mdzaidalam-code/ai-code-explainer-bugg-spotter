@@ -2,15 +2,27 @@ import { useState } from 'react'
 import Header from './components/Header'
 import CodeInput from './components/CodeInput'
 import OutputPanel from './components/OutputPanel'
+import { analyzeCode } from './services/Gemini'
 
 function App() {
   const [code, setCode] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState('')
 
-  // Placeholder until Task 3 connects the Gemini API
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setIsLoading(true)
-    setTimeout(() => setIsLoading(false), 800)
+    setError('')
+    setResult(null)
+
+    try {
+      const data = await analyzeCode(code)
+      setResult(data)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -24,7 +36,7 @@ function App() {
           onSubmit={handleSubmit}
           isLoading={isLoading}
         />
-        <OutputPanel />
+        <OutputPanel result={result} error={error} isLoading={isLoading} />
       </main>
     </div>
   )
